@@ -1,0 +1,49 @@
+<style>
+  body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; min-height: 100vh; }
+  .navbar { background: linear-gradient(135deg, #0d6efd, #0a58ca) !important; padding: 14px 0; }
+  .navbar-brand { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.5px; }
+  .stat-card { border: none; border-radius: 12px; padding: 18px 22px; color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.12); transition: transform 0.2s; }
+  .stat-card:hover { transform: translateY(-3px); }
+  .stat-card .stat-number { font-size: 2rem; font-weight: 700; line-height: 1; }
+  .stat-card .stat-label  { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; }
+  .stat-card .stat-icon   { font-size: 2.2rem; opacity: 0.7; }
+  .bg-grad-blue   { background: linear-gradient(135deg, #0d6efd, #0a58ca); }
+  .bg-grad-green  { background: linear-gradient(135deg, #198754, #146c43); }
+  .bg-grad-orange { background: linear-gradient(135deg, #fd7e14, #dc6c02); }
+  #searchInput { border-radius: 8px; border: 1.5px solid #dee2e6; padding: 10px 16px; font-size: 0.9rem; transition: border-color 0.2s, box-shadow 0.2s; }
+  #searchInput:focus { border-color: #0d6efd; box-shadow: 0 0 0 3px rgba(13,110,253,0.15); }
+  .card { border-radius: 12px; border: none; }
+  .table thead th { background-color: #f8f9fa; color: #495057; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 14px 16px; border-bottom: 2px solid #e9ecef; }
+  .table tbody td { padding: 13px 16px; font-size: 0.9rem; vertical-align: middle; color: #343a40; border-bottom: 1px solid #f0f2f5; }
+  .table tbody tr:hover { background-color: #f0f6ff; }
+  .table tbody tr:last-child td { border-bottom: none; }
+  .badge-status { padding: 5px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+  .badge-aktif    { background-color: #d1fae5; color: #065f46; }
+  .badge-nonaktif { background-color: #fee2e2; color: #991b1b; }
+  .btn-action { padding: 4px 10px; font-size: 0.78rem; border-radius: 6px; border: none; cursor: pointer; transition: opacity 0.2s; }
+  .btn-action:hover { opacity: 0.8; }
+  .btn-edit   { background-color: #fff3cd; color: #856404; }
+  .btn-delete { background-color: #fee2e2; color: #991b1b; }
+  .btn-wa     { background-color: #d1fae5; color: #065f46; }
+  .modal-content { border-radius: 14px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
+  .modal-header { background: linear-gradient(135deg, #0d6efd, #0a58ca); color: white; border-radius: 14px 14px 0 0; padding: 16px 22px; }
+  .modal-header .btn-close { filter: brightness(0) invert(1); }
+  .modal-title { font-weight: 700; font-size: 1.05rem; }
+  .modal-body  { padding: 22px; }
+  .form-label { font-weight: 600; font-size: 0.87rem; color: #495057; margin-bottom: 5px; }
+  .form-control, .form-select { border-radius: 8px; border: 1.5px solid #dee2e6; padding: 9px 13px; font-size: 0.9rem; transition: border-color 0.2s, box-shadow 0.2s; }
+  .form-control:focus, .form-select:focus { border-color: #0d6efd; box-shadow: 0 0 0 3px rgba(13,110,253,0.12); }
+  #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+  .toast-notif { min-width: 280px; padding: 14px 18px; border-radius: 10px; color: white; font-size: 0.88rem; font-weight: 500; box-shadow: 0 4px 20px rgba(0,0,0,0.15); margin-bottom: 8px; display: flex; align-items: center; gap: 10px; animation: slideIn 0.3s ease; }
+  .toast-success { background: linear-gradient(135deg, #198754, #146c43); }
+  .toast-error   { background: linear-gradient(135deg, #dc3545, #b02a37); }
+  .toast-info    { background: linear-gradient(135deg, #0d6efd, #0a58ca); }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+  .spinner-overlay { display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.6); z-index: 8888; justify-content: center; align-items: center; backdrop-filter: blur(2px); }
+  .spinner-overlay.show { display: flex; }
+  .empty-state { padding: 50px 20px; text-align: center; color: #adb5bd; }
+  .empty-state i { font-size: 3.5rem; margin-bottom: 12px; display: block; }
+  .empty-state p { font-size: 0.95rem; margin: 0; }
+  @media (max-width: 576px) { .stat-card { margin-bottom: 12px; } .navbar-brand { font-size: 1.1rem; } }
+</style>

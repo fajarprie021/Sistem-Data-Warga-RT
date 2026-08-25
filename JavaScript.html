@@ -1,0 +1,183 @@
+<script>
+  var allData = [];
+  var editRowNum = null;
+
+  document.addEventListener("DOMContentLoaded", function() { loadData(); });
+
+  function loadData() {
+    showSpinner(true);
+    google.script.run
+      .withSuccessHandler(function(data) {
+        allData = data;
+        renderTable(data);
+        updateStats(data);
+        showSpinner(false);
+      })
+      .withFailureHandler(function(err) {
+        showSpinner(false);
+        showToast("Gagal memuat data: " + err.message, "error");
+      })
+      .getDataWarga();
+  }
+
+  function renderTable(data) {
+    var tbody = document.getElementById("tabelBody");
+    if (!data || data.length === 0) {
+      tbody.innerHTML = "<tr><td colspan='6'><div class='empty-state'><i class='bi bi-inbox'></i><p>Belum ada data warga. Klik <strong>Tambah Warga</strong>.</p></div></td></tr>";
+      return;
+    }
+    tbody.innerHTML = data.map(function(w, i) {
+      var statusVal   = w["Status"] || w["status"] || "Aktif";
+      var statusClass = statusVal.toLowerCase() === "aktif" ? "badge-aktif" : "badge-nonaktif";
+      var noHp   = (w["No HP"] || w["noHp"] || "").toString().replace(/[^0-9]/g, "");
+      var waLink = noHp ? "https://wa.me/62" + noHp.replace(/^0/, "") : "#";
+      return "<tr>"
+        + "<td><code style='font-size:0.82rem'>" + (w["NIK"] || w["nik"] || "") + "</code></td>"
+        + "<td><strong>" + (w["Nama Lengkap"] || w["nama"] || "") + "</strong></td>"
+        + "<td>" + (w["No HP"] || w["noHp"] || "-") + "</td>"
+        + "<td>" + (w["Alamat"] || w["alamat"] || "-") + "</td>"
+        + "<td><span class='badge-status " + statusClass + "'>" + statusVal + "</span></td>"
+        + "<td><div class='d-flex gap-1'>"
+        + "<button class='btn-action btn-wa' onclick='bukaWA(this)' data-link='" + waLink + "' title='WA'><i class='bi bi-whatsapp'></i></button>"
+        + "<button class='btn-action btn-edit' onclick='editWarga(" + i + ")' title='Edit'><i class='bi bi-pencil-fill'></i></button>"
+        + "<button class='btn-action btn-delete' onclick='hapusWarga(" + i + ")' title='Hapus'><i class='bi bi-trash-fill'></i></button>"
+        + "</div></td></tr>";
+    }).join("");
+  }
+
+  function updateStats(data) {
+    var total  = data.length;
+    var aktif  = data.filter(function(w) {
+      return (w["Status"] || w["status"] || "Aktif").toLowerCase() === "aktif";
+    }).length;
+    document.getElementById("statTotal").textContent    = total;
+    document.getElementById("statAktif").textContent    = aktif;
+    document.getElementById("statNonaktif").textContent = total - aktif;
+  }
+
+  function filterData() {
+    var q = document.getElementById("searchInput").value.toLowerCase();
+    renderTable(allData.filter(function(w) {
+      return (w["Nama Lengkap"] || w["nama"]   || "").toLowerCase().includes(q)
+          || (w["NIK"]          || w["nik"]    || "").toString().includes(q)
+          || (w["Alamat"]       || w["alamat"] || "").toLowerCase().includes(q);
+    }));
+  }
+
+  function handleFormSubmit(form) {
+    var btn = document.getElementById("btnSimpan");
+    btn.disabled = true;
+    btn.innerHTML = "<span class='spinner-border spinner-border-sm me-1'></span>Menyimpan...";
+    var formData = {
+      nik   : form.nik.value,
+      nama  : form.nama.value,
+      noHp  : form.noHp.value,
+      alamat: form.alamat.value,
+      status: form.status ? form.status.value : "Aktif"
+    };
+    if (editRowNum !== null) {
+      formData.rowNum = editRowNum;
+      google.script.run
+        .withSuccessHandler(onSaveSuccess)
+        .withFailureHandler(onSaveError)
+        .editWargaData(formData);
+    } else {
+      google.script.run
+        .withSuccessHandler(onSaveSuccess)
+        .withFailureHandler(onSaveError)
+        .tambahWarga(formData);
+    }
+  }
+
+  function onSaveSuccess(result) {
+    resetBtn();
+    if (result && result.status === "success") {
+      showToast(result.message || "Data berhasil disimpan!", "success");
+      bootstrap.Modal.getInstance(document.getElementById("modalTambah")).hide();
+      document.getElementById("formWarga").reset();
+      editRowNum = null;
+      document.querySelector("#modalTambah .modal-title").textContent = "Form Tambah Warga";
+      loadData();
+    } else {
+      showToast("Terjadi kesalahan, coba lagi.", "error");
+    }
+  }
+
+  function onSaveError(err) {
+    resetBtn();
+    showToast("Error: " + err.message, "error");
+  }
+
+  function resetBtn() {
+    var btn = document.getElementById("btnSimpan");
+    btn.disabled = false;
+    btn.innerHTML = "Simpan";
+  }
+
+  function editWarga(index) {
+    var w = allData[index];
+    editRowNum = index + 2;
+    document.querySelector("#modalTambah .modal-title").textContent = "Edit Data Warga";
+    var form = document.getElementById("formWarga");
+    form.nik.value    = w["NIK"]          || w["nik"]    || "";
+    form.nama.value   = w["Nama Lengkap"] || w["nama"]   || "";
+    form.noHp.value   = w["No HP"]        || w["noHp"]   || "";
+    form.alamat.value = w["Alamat"]       || w["alamat"] || "";
+    if (form.status) form.status.value = w["Status"] || w["status"] || "Aktif";
+    new bootstrap.Modal(document.getElementById("modalTambah")).show();
+  }
+
+  function hapusWarga(index) {
+    var w    = allData[index];
+    var nama = w["Nama Lengkap"] || w["nama"] || "warga ini";
+    if (!confirm("Yakin ingin menghapus data " + nama + "?")) return;
+    showSpinner(true);
+    google.script.run
+      .withSuccessHandler(function(result) {
+        showSpinner(false);
+        showToast(result.message || "Data berhasil dihapus!", "success");
+        loadData();
+      })
+      .withFailureHandler(function(err) {
+        showSpinner(false);
+        showToast("Gagal menghapus: " + err.message, "error");
+      })
+      .hapusWarga(index + 2);
+  }
+
+  function bukaWA(btn) {
+    var link = btn.getAttribute("data-link");
+    if (!link || link === "#") { showToast("Nomor HP tidak tersedia.", "error"); return; }
+    window.open(link, "_blank");
+  }
+
+  function showSpinner(show) {
+    var el = document.getElementById("spinnerOverlay");
+    if (el) el.classList.toggle("show", show);
+  }
+
+  function showToast(message, type) {
+    type = type || "info";
+    var icons = { success: "bi-check-circle-fill", error: "bi-x-circle-fill", info: "bi-info-circle-fill" };
+    var container = document.getElementById("toastContainer");
+    var toast = document.createElement("div");
+    toast.className = "toast-notif toast-" + type;
+    toast.innerHTML = "<i class='bi " + (icons[type] || icons.info) + "'></i> " + message;
+    container.appendChild(toast);
+    setTimeout(function() {
+      toast.style.animation = "slideOut 0.3s ease forwards";
+      setTimeout(function() { toast.remove(); }, 300);
+    }, 3500);
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    var modalEl = document.getElementById("modalTambah");
+    if (modalEl) {
+      modalEl.addEventListener("hidden.bs.modal", function() {
+        document.getElementById("formWarga").reset();
+        editRowNum = null;
+        document.querySelector("#modalTambah .modal-title").textContent = "Form Tambah Warga";
+      });
+    }
+  });
+</script>

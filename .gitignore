@@ -1,0 +1,7 @@
+# Clasp credentials - JANGAN di-push ke GitHub
+.clasprc.json
+
+# File build temporary
+_build*.js
+preview.html
+*.log
