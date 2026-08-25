@@ -19,17 +19,37 @@ function getDataWarga() {
 
   if (values.length <= 1) return [];
 
-  const headers = values.shift();
+  const rawHeaders = values.shift();
 
-  return values.map(row => {
-    let obj = {};
-    headers.forEach((header, index) => {
-      obj[header] = row[index] instanceof Date
-        ? Utilities.formatDate(row[index], Session.getScriptTimeZone(), 'dd/MM/yyyy')
-        : row[index];
-    });
-    return obj;
+  // Normalisasi header: trim spasi & lowercase untuk mapping
+  const headerMap = {};
+  rawHeaders.forEach((h, i) => {
+    const key = h.toString().trim().toLowerCase();
+    headerMap[key] = i;
   });
+
+  // Fungsi ambil nilai dari baris berdasarkan kemungkinan nama kolom
+  function getCol(row, ...candidates) {
+    for (const c of candidates) {
+      const idx = headerMap[c.toLowerCase()];
+      if (idx !== undefined && row[idx] !== '' && row[idx] !== null && row[idx] !== undefined) {
+        const val = row[idx];
+        return val instanceof Date
+          ? Utilities.formatDate(val, Session.getScriptTimeZone(), 'dd/MM/yyyy')
+          : val;
+      }
+    }
+    return '';
+  }
+
+  return values.map(row => ({
+    'NIK'          : getCol(row, 'NIK', 'nik', 'no nik', 'nomor nik'),
+    'Nama Lengkap' : getCol(row, 'Nama Lengkap', 'nama lengkap', 'nama', 'name', 'full name'),
+    'No HP'        : getCol(row, 'No HP', 'no hp', 'nohp', 'no. hp', 'hp', 'telepon', 'no telepon', 'whatsapp'),
+    'Alamat'       : getCol(row, 'Alamat', 'alamat', 'address', 'no rumah'),
+    'Status'       : getCol(row, 'Status', 'status') || 'Aktif',
+    'Tanggal'      : getCol(row, 'Tanggal', 'tanggal', 'date', 'tgl'),
+  }));
 }
 
 // 4. Menambah Data Warga Baru
