@@ -44,7 +44,7 @@ function getDataWarga() {
 
   return values.map(row => ({
     'NIK'          : getCol(row, 'NIK', 'nik', 'no nik', 'nomor nik'),
-    'Nama Lengkap' : getCol(row, 'Nama Lengkap', 'nama lengkap', 'nama', 'name', 'full name'),
+    'Nama Lengkap' : getCol(row, 'Nama Warga', 'nama lengkap', 'nama', 'name', 'full name'),
     'No HP'        : getCol(row, 'No HP', 'no hp', 'nohp', 'no. hp', 'hp', 'telepon', 'no telepon', 'whatsapp'),
     'Alamat'       : getCol(row, 'Alamat', 'alamat', 'address', 'no rumah'),
     'Status'       : getCol(row, 'Status', 'status') || 'Aktif',
@@ -59,7 +59,7 @@ function tambahWarga(formObject) {
 
   // Buat header otomatis jika sheet kosong
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(['Tanggal', 'NIK', 'Nama Lengkap', 'No HP', 'Alamat', 'Status']);
+    sheet.appendRow(['Tanggal', 'NIK', 'Nama Warga', 'No HP', 'Alamat', 'Status']);
   }
 
   sheet.appendRow([
